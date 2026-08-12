@@ -7,6 +7,29 @@ import { toggleTaskCheckbox, TASK_ITEM_TEMPLATE } from "@/lib/tasks";
 const RED = "#dc2626";
 const RED_RGB = "rgb(220,38,38)";
 
+/** Place le curseur au début d'un nœud (utile après création d'un élément). */
+function placeCaretAtStart(node: Node) {
+  const sel = document.getSelection();
+  if (!sel) return;
+  const range = document.createRange();
+  range.setStart(node, 0);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/** Place le curseur juste après un nœud texte donné. */
+function placeCaretAfter(textNode: Node) {
+  const sel = document.getSelection();
+  if (!sel) return;
+  const range = document.createRange();
+  const len = textNode.textContent?.length ?? 0;
+  range.setStart(textNode, len);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
 interface RichTextEditorProps {
   /** HTML initial (non contrôlé : n'est lu qu'au montage). */
   initialHtml: string;
@@ -119,6 +142,60 @@ export function RichTextEditor({
     [emit]
   );
 
+  /**
+   * Entrée dans une case à cocher :
+   *   - Si la ligne contient du texte → crée une nouvelle case en dessous
+   *     (comportement checklist classique, comme dans Notion / Docs).
+   *   - Si la ligne est vide (juste la case) → sort du mode checklist
+   *     et repasse en paragraphe normal.
+   */
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== "Enter" || e.shiftKey) return;
+      const sel = document.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+
+      // Remonte jusqu'à trouver le .tct-task englobant (si présent).
+      let node: Node | null = sel.getRangeAt(0).startContainer;
+      let taskDiv: HTMLElement | null = null;
+      while (node && node !== ref.current) {
+        if (
+          node instanceof HTMLElement &&
+          node.classList.contains("tct-task")
+        ) {
+          taskDiv = node;
+          break;
+        }
+        node = node.parentNode;
+      }
+      if (!taskDiv) return; // pas dans une checklist → Entrée normale
+
+      e.preventDefault();
+      const text = taskDiv.textContent?.replace(/ /g, "").trim() ?? "";
+
+      if (text.length === 0) {
+        // Ligne de checklist vide → on la remplace par un paragraphe.
+        const paragraph = document.createElement("div");
+        paragraph.appendChild(document.createElement("br"));
+        taskDiv.parentNode?.insertBefore(paragraph, taskDiv.nextSibling);
+        taskDiv.remove();
+        placeCaretAtStart(paragraph);
+      } else {
+        // Ligne remplie → nouvelle case à cocher en dessous.
+        const nextTask = document.createElement("div");
+        nextTask.className = "tct-task";
+        nextTask.innerHTML =
+          '<input type="checkbox" data-tct-task contenteditable="false">&nbsp;';
+        taskDiv.parentNode?.insertBefore(nextTask, taskDiv.nextSibling);
+        // Curseur juste après la case (dans le nœud texte &nbsp;).
+        const caretTarget = nextTask.childNodes[1];
+        if (caretTarget) placeCaretAfter(caretTarget);
+      }
+      emit();
+    },
+    [emit]
+  );
+
   return (
     <div className="rounded-lg border bg-background">
       {/* Barre d'outils */}
@@ -158,6 +235,7 @@ export function RichTextEditor({
         aria-multiline="true"
         data-placeholder={placeholder}
         onInput={emit}
+        onKeyDown={handleKeyDown}
         onKeyUp={refreshActive}
         onMouseUp={refreshActive}
         onFocus={refreshActive}
