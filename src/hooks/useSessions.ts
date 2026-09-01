@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { db } from "@/services/storage";
-import { groupSessionsByWeek, uid } from "@/lib/time";
+import { groupSessionsByMonth, groupSessionsByWeek, uid } from "@/lib/time";
 import { useProfileContext } from "@/context/ProfileContext";
 import type { Session } from "@/types";
 
@@ -44,6 +44,7 @@ export function useSessions() {
   );
 
   const weeks = useMemo(() => groupSessionsByWeek(sessions), [sessions]);
+  const months = useMemo(() => groupSessionsByMonth(sessions), [sessions]);
 
-  return { sessions, weeks, loading, addSession, deleteSession };
+  return { sessions, weeks, months, loading, addSession, deleteSession };
 }

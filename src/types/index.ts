@@ -80,6 +80,21 @@ export interface WeekGroup {
   sessions: Session[];
 }
 
+/** Sessions agrégées par mois calendaire. Vue haut niveau du temps passé. */
+export interface MonthGroup {
+  /** Clé stable et triable, ex. "2026-07". */
+  monthKey: string;
+  /** 1-12. */
+  monthNumber: number;
+  year: number;
+  /** Libellé lisible, ex. "juillet 2026". */
+  label: string;
+  totalSec: number;
+  /** Total de secondes par id d'activité. */
+  perActivitySec: Record<string, number>;
+  sessionCount: number;
+}
+
 /* ------------------------------------------------------------------ */
 /* CRM — Démarchage                                                    */
 /* ------------------------------------------------------------------ */

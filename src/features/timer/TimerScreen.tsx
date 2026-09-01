@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TimerCard } from "./TimerCard";
 import { WeeklyHistory } from "./WeeklyHistory";
+import { MonthlyHistory } from "./MonthlyHistory";
 import { ManageActivitiesDialog } from "./ManageActivitiesDialog";
 import { ManualSessionDialog } from "./ManualSessionDialog";
 import { formatCompact } from "@/lib/time";
@@ -13,7 +14,7 @@ import { useActivities } from "@/hooks/useActivities";
 
 /** Écran 1 : commande du chrono, statistiques et historique hebdomadaire. */
 export function TimerScreen() {
-  const { weeks, sessions, addSession, deleteSession } = useSessions();
+  const { weeks, months, sessions, addSession, deleteSession } = useSessions();
   const { activities, byId, addActivity, updateActivity, deleteActivity } =
     useActivities();
   const [manageOpen, setManageOpen] = useState(false);
@@ -123,6 +124,11 @@ export function TimerScreen() {
           activitiesById={byId}
           onDelete={deleteSession}
         />
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Résumé mensuel</h2>
+        <MonthlyHistory months={months} activitiesById={byId} />
       </div>
 
       <ManageActivitiesDialog

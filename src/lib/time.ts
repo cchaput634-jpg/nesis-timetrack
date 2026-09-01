@@ -1,4 +1,4 @@
-import type { Session, WeekGroup } from "@/types";
+import type { MonthGroup, Session, WeekGroup } from "@/types";
 
 /** Génère un identifiant unique (crypto si dispo, sinon fallback). */
 export function uid(): string {
@@ -110,6 +110,48 @@ export function groupSessionsByWeek(sessions: Session[]): WeekGroup[] {
 
   return Array.from(map.values()).sort((a, b) =>
     b.weekKey.localeCompare(a.weekKey)
+  );
+}
+
+/**
+ * Regroupe les sessions par mois calendaire (année + mois local).
+ * Trié du mois le plus récent au plus ancien.
+ */
+export function groupSessionsByMonth(sessions: Session[]): MonthGroup[] {
+  const map = new Map<string, MonthGroup>();
+  const fmt = new Intl.DateTimeFormat("fr-FR", {
+    month: "long",
+    year: "numeric",
+  });
+
+  for (const session of sessions) {
+    const date = new Date(session.startedAt);
+    const year = date.getFullYear();
+    const monthNumber = date.getMonth() + 1;
+    const monthKey = `${year}-${monthNumber.toString().padStart(2, "0")}`;
+
+    let group = map.get(monthKey);
+    if (!group) {
+      group = {
+        monthKey,
+        monthNumber,
+        year,
+        label: fmt.format(date),
+        totalSec: 0,
+        perActivitySec: {},
+        sessionCount: 0,
+      };
+      map.set(monthKey, group);
+    }
+
+    group.totalSec += session.durationSec;
+    group.perActivitySec[session.activity] =
+      (group.perActivitySec[session.activity] ?? 0) + session.durationSec;
+    group.sessionCount += 1;
+  }
+
+  return Array.from(map.values()).sort((a, b) =>
+    b.monthKey.localeCompare(a.monthKey)
   );
 }
 
