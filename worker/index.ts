@@ -27,6 +27,7 @@ const SCOPED_COLLECTIONS = [
   "clients",
   "activities",
   "notebooks",
+  "archives",
 ] as const;
 type ScopedCollection = (typeof SCOPED_COLLECTIONS)[number];
 
@@ -312,6 +313,18 @@ function insertStatement(
         item.createdAt,
         item.updatedAt
       );
+
+    case "archives":
+      return env.DB.prepare(
+        `INSERT INTO archives (id, profileId, kind, periodKey, archivedAt)
+         VALUES (?, ?, ?, ?, ?)`
+      ).bind(
+        item.id,
+        profileId,
+        item.kind,
+        item.periodKey,
+        item.archivedAt
+      );
   }
 }
 
@@ -395,6 +408,15 @@ async function ensureSchema(env: Env): Promise<void> {
         name TEXT NOT NULL,
         createdAt INTEGER,
         updatedAt INTEGER
+      )`
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS archives (
+        id TEXT PRIMARY KEY,
+        profileId TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL,
+        periodKey TEXT NOT NULL,
+        archivedAt INTEGER
       )`
     ),
   ]);

@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Archive as ArchiveIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCompact } from "@/lib/time";
 import type { Activity, MonthGroup } from "@/types";
@@ -9,6 +9,7 @@ const UNKNOWN_META = { label: "(activité supprimée)", color: "hsl(0 0% 60%)" }
 interface MonthlyHistoryProps {
   months: MonthGroup[];
   activitiesById: Map<string, Activity>;
+  onArchive: (monthKey: string) => void;
 }
 
 /**
@@ -18,7 +19,11 @@ interface MonthlyHistoryProps {
  * hebdomadaire : pas d'accordéon, pas de sessions détaillées (celles-ci
  * sont dans l'historique hebdomadaire).
  */
-export function MonthlyHistory({ months, activitiesById }: MonthlyHistoryProps) {
+export function MonthlyHistory({
+  months,
+  activitiesById,
+  onArchive,
+}: MonthlyHistoryProps) {
   if (months.length === 0) {
     return (
       <Card>
@@ -40,6 +45,7 @@ export function MonthlyHistory({ months, activitiesById }: MonthlyHistoryProps) 
           key={month.monthKey}
           month={month}
           activitiesById={activitiesById}
+          onArchive={() => onArchive(month.monthKey)}
         />
       ))}
     </div>
@@ -49,9 +55,11 @@ export function MonthlyHistory({ months, activitiesById }: MonthlyHistoryProps) 
 function MonthCard({
   month,
   activitiesById,
+  onArchive,
 }: {
   month: MonthGroup;
   activitiesById: Map<string, Activity>;
+  onArchive: () => void;
 }) {
   const entries = Object.entries(month.perActivitySec)
     .map(([id, sec]) => {
@@ -68,19 +76,30 @@ function MonthCard({
 
   return (
     <Card>
-      <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-5">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
         <div className="min-w-0">
           <div className="font-semibold capitalize">{month.label}</div>
           <div className="text-xs text-muted-foreground">
             {month.sessionCount} session{month.sessionCount > 1 ? "s" : ""}
           </div>
         </div>
-        <div className="text-right">
-          <div className="tabular-nums text-lg font-bold">
-            {formatCompact(month.totalSec)}
-          </div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Total
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onArchive}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label="Archiver ce mois"
+            title="Archiver ce mois"
+          >
+            <ArchiveIcon className="h-4 w-4" />
+          </button>
+          <div className="text-right">
+            <div className="tabular-nums text-lg font-bold">
+              {formatCompact(month.totalSec)}
+            </div>
+            <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              Total
+            </div>
           </div>
         </div>
       </div>

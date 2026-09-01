@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Timer as TimerIcon, Plus } from "lucide-react";
+import { Timer as TimerIcon, Plus, Archive as ArchiveIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TimerCard } from "./TimerCard";
@@ -8,9 +8,11 @@ import { WeeklyHistory } from "./WeeklyHistory";
 import { MonthlyHistory } from "./MonthlyHistory";
 import { ManageActivitiesDialog } from "./ManageActivitiesDialog";
 import { ManualSessionDialog } from "./ManualSessionDialog";
+import { ArchivesDialog } from "./ArchivesDialog";
 import { formatCompact } from "@/lib/time";
 import { useSessions } from "@/hooks/useSessions";
 import { useActivities } from "@/hooks/useActivities";
+import { useArchives } from "@/hooks/useArchives";
 
 /** Écran 1 : commande du chrono, statistiques et historique hebdomadaire. */
 export function TimerScreen() {
@@ -19,6 +21,19 @@ export function TimerScreen() {
     useActivities();
   const [manageOpen, setManageOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [archivesOpen, setArchivesOpen] = useState(false);
+  const { archives, archivedWeekKeys, archivedMonthKeys, archive, restore } =
+    useArchives();
+
+  // Vues filtrées : n'affichent que les périodes NON archivées.
+  const visibleWeeks = useMemo(
+    () => weeks.filter((w) => !archivedWeekKeys.has(w.weekKey)),
+    [weeks, archivedWeekKeys]
+  );
+  const visibleMonths = useMemo(
+    () => months.filter((m) => !archivedMonthKeys.has(m.monthKey)),
+    [months, archivedMonthKeys]
+  );
 
   const current = weeks[0];
 
@@ -109,8 +124,22 @@ export function TimerScreen() {
       {/* Résumé mensuel EN HAUT : vue synthétique, doit rester visible sans
           avoir à scroller sous une liste hebdomadaire qui va grossir. */}
       <div>
-        <h2 className="mb-3 text-lg font-semibold">Résumé mensuel</h2>
-        <MonthlyHistory months={months} activitiesById={byId} />
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Résumé mensuel</h2>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setArchivesOpen(true)}
+          >
+            <ArchiveIcon className="h-4 w-4" />
+            Archives{archives.length > 0 ? ` (${archives.length})` : ""}
+          </Button>
+        </div>
+        <MonthlyHistory
+          months={visibleMonths}
+          activitiesById={byId}
+          onArchive={(monthKey) => archive("month", monthKey)}
+        />
       </div>
 
       <div>
@@ -127,9 +156,10 @@ export function TimerScreen() {
           </Button>
         </div>
         <WeeklyHistory
-          weeks={weeks}
+          weeks={visibleWeeks}
           activitiesById={byId}
           onDelete={deleteSession}
+          onArchive={(weekKey) => archive("week", weekKey)}
         />
       </div>
 
@@ -148,6 +178,15 @@ export function TimerScreen() {
         onOpenChange={setManualOpen}
         activities={activities}
         onSave={addSession}
+      />
+
+      <ArchivesDialog
+        open={archivesOpen}
+        onOpenChange={setArchivesOpen}
+        archives={archives}
+        allWeeks={weeks}
+        allMonths={months}
+        onRestore={restore}
       />
     </div>
   );

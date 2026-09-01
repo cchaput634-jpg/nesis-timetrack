@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Trash2, Clock } from "lucide-react";
+import { ChevronDown, Trash2, Clock, Archive as ArchiveIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,8 @@ interface WeeklyHistoryProps {
   /** Map id -> Activity pour retrouver libellés et couleurs à l'affichage. */
   activitiesById: Map<string, Activity>;
   onDelete: (id: string) => void;
+  /** Archive une semaine — la retire de la liste, la range dans « Archives ». */
+  onArchive: (weekKey: string) => void;
 }
 
 /** Historique des sessions, regroupé par semaine ISO. Affichage dynamique
@@ -31,6 +33,7 @@ export function WeeklyHistory({
   weeks,
   activitiesById,
   onDelete,
+  onArchive,
 }: WeeklyHistoryProps) {
   if (weeks.length === 0) {
     return (
@@ -53,6 +56,7 @@ export function WeeklyHistory({
           week={week}
           activitiesById={activitiesById}
           onDelete={onDelete}
+          onArchive={() => onArchive(week.weekKey)}
         />
       ))}
     </div>
@@ -68,10 +72,12 @@ function WeekAccordion({
   week,
   activitiesById,
   onDelete,
+  onArchive,
 }: {
   week: WeekGroup;
   activitiesById: Map<string, Activity>;
   onDelete: (id: string) => void;
+  onArchive: () => void;
 }) {
   const [open, setOpen] = useState(true);
 
@@ -91,41 +97,55 @@ function WeekAccordion({
 
   return (
     <Card>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left sm:p-5"
-      >
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{week.label}</span>
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              {week.rangeLabel}
-            </span>
-          </div>
-          <div className="mt-0.5 text-xs text-muted-foreground">
-            {week.sessions.length} session
-            {week.sessions.length > 1 ? "s" : ""}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <div className="tabular-nums text-lg font-bold">
-              {formatCompact(week.totalSec)}
+      {/* Header : bouton principal (toggle accordéon) + bouton d'archivage
+          en frère à droite. Les deux boutons étaient imbriqués avant, ce
+          qui produit du HTML invalide. */}
+      <div className="flex items-center gap-3 p-4 sm:p-5">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex flex-1 items-center justify-between gap-4 text-left"
+          aria-expanded={open}
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold">{week.label}</span>
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                {week.rangeLabel}
+              </span>
             </div>
-            <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              Total
+            <div className="mt-0.5 text-xs text-muted-foreground">
+              {week.sessions.length} session
+              {week.sessions.length > 1 ? "s" : ""}
             </div>
           </div>
-          <ChevronDown
-            className={cn(
-              "h-5 w-5 shrink-0 text-muted-foreground transition-transform",
-              open && "rotate-180"
-            )}
-          />
-        </div>
-      </button>
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <div className="tabular-nums text-lg font-bold">
+                {formatCompact(week.totalSec)}
+              </div>
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                Total
+              </div>
+            </div>
+            <ChevronDown
+              className={cn(
+                "h-5 w-5 shrink-0 text-muted-foreground transition-transform",
+                open && "rotate-180"
+              )}
+            />
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={onArchive}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          aria-label="Archiver cette semaine"
+          title="Archiver cette semaine"
+        >
+          <ArchiveIcon className="h-4 w-4" />
+        </button>
+      </div>
 
       {/* Répartition dynamique par activité (barre proportionnelle). */}
       <div className="px-4 pb-4 sm:px-5">

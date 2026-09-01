@@ -1,5 +1,6 @@
 import type {
   Activity,
+  ArchivedPeriod,
   ClientInfo,
   ClientProfile,
   Company,
@@ -39,6 +40,8 @@ export interface StorageAdapter {
   saveActivities(profileId: string, activities: Activity[]): Promise<void>;
   getNotebooks(profileId: string): Promise<Notebook[]>;
   saveNotebooks(profileId: string, notebooks: Notebook[]): Promise<void>;
+  getArchives(profileId: string): Promise<ArchivedPeriod[]>;
+  saveArchives(profileId: string, archives: ArchivedPeriod[]): Promise<void>;
 }
 
 /** Collections stockées côté API et LocalStorage. */
@@ -48,7 +51,8 @@ type Collection =
   | "notes"
   | "clients"
   | "activities"
-  | "notebooks";
+  | "notebooks"
+  | "archives";
 
 /** Ensemble des collections scopées par profil (les profiles ne le sont pas). */
 
@@ -59,6 +63,7 @@ const KEYS: Record<Collection, string> = {
   clients: "tct.clients.v2",
   activities: "tct.activities.v2",
   notebooks: "tct.notebooks.v1",
+  archives: "tct.archives.v1",
 };
 const PROFILES_KEY = "tct.profiles.v1";
 
@@ -259,6 +264,12 @@ class HybridAdapter implements StorageAdapter {
   }
   saveNotebooks(profileId: string, notebooks: Notebook[]) {
     return this.store("notebooks", profileId, notebooks);
+  }
+  getArchives(profileId: string) {
+    return this.load<ArchivedPeriod>("archives", profileId);
+  }
+  saveArchives(profileId: string, archives: ArchivedPeriod[]) {
+    return this.store("archives", profileId, archives);
   }
 }
 

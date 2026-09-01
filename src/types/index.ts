@@ -80,6 +80,18 @@ export interface WeekGroup {
   sessions: Session[];
 }
 
+/** Une période (semaine ou mois) mise de côté par l'utilisateur : elle
+ *  n'apparaît plus dans les listes de la page Timer mais reste accessible
+ *  via la boîte « Archives ». Aucune donnée n'est perdue. */
+export interface ArchivedPeriod {
+  id: string;
+  /** 'week' → periodKey format `2026-W35` (WeekGroup.weekKey).
+   *  'month' → periodKey format `2026-08` (MonthGroup.monthKey). */
+  kind: "week" | "month";
+  periodKey: string;
+  archivedAt: number;
+}
+
 /** Sessions agrégées par mois calendaire. Vue haut niveau du temps passé. */
 export interface MonthGroup {
   /** Clé stable et triable, ex. "2026-07". */
