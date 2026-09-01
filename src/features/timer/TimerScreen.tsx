@@ -106,6 +106,13 @@ export function TimerScreen() {
         ))}
       </div>
 
+      {/* Résumé mensuel EN HAUT : vue synthétique, doit rester visible sans
+          avoir à scroller sous une liste hebdomadaire qui va grossir. */}
+      <div>
+        <h2 className="mb-3 text-lg font-semibold">Résumé mensuel</h2>
+        <MonthlyHistory months={months} activitiesById={byId} />
+      </div>
+
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Historique hebdomadaire</h2>
@@ -124,11 +131,6 @@ export function TimerScreen() {
           activitiesById={byId}
           onDelete={deleteSession}
         />
-      </div>
-
-      <div>
-        <h2 className="mb-3 text-lg font-semibold">Résumé mensuel</h2>
-        <MonthlyHistory months={months} activitiesById={byId} />
       </div>
 
       <ManageActivitiesDialog
