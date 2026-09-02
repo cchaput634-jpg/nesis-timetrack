@@ -28,6 +28,7 @@ const SCOPED_COLLECTIONS = [
   "activities",
   "notebooks",
   "archives",
+  "tasks",
 ] as const;
 type ScopedCollection = (typeof SCOPED_COLLECTIONS)[number];
 
@@ -198,6 +199,15 @@ async function readCollection(
       contacts: JSON.parse((row.contacts as string) || "[]"),
     }));
   }
+  // SQLite stocke les booleens en INTEGER (0/1) → on les remet en bool
+  // pour rester conforme au type TS côté frontend.
+  if (collection === "tasks") {
+    return results.map((row) => ({
+      ...row,
+      urgent: !!row.urgent,
+      done: !!row.done,
+    }));
+  }
   return results;
 }
 
@@ -325,6 +335,22 @@ function insertStatement(
         item.periodKey,
         item.archivedAt
       );
+
+    case "tasks":
+      return env.DB.prepare(
+        `INSERT INTO tasks (id, profileId, title, category, urgent, done, doneAt, createdAt, updatedAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        item.id,
+        profileId,
+        item.title,
+        (item.category as string | undefined) ?? "",
+        item.urgent ? 1 : 0,
+        item.done ? 1 : 0,
+        (item.doneAt as number | null | undefined) ?? null,
+        item.createdAt,
+        item.updatedAt
+      );
   }
 }
 
@@ -417,6 +443,19 @@ async function ensureSchema(env: Env): Promise<void> {
         kind TEXT NOT NULL,
         periodKey TEXT NOT NULL,
         archivedAt INTEGER
+      )`
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS tasks (
+        id TEXT PRIMARY KEY,
+        profileId TEXT NOT NULL DEFAULT '',
+        title TEXT NOT NULL,
+        category TEXT DEFAULT '',
+        urgent INTEGER DEFAULT 0,
+        done INTEGER DEFAULT 0,
+        doneAt INTEGER,
+        createdAt INTEGER,
+        updatedAt INTEGER
       )`
     ),
   ]);

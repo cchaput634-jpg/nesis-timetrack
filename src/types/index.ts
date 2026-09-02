@@ -80,6 +80,27 @@ export interface WeekGroup {
   sessions: Session[];
 }
 
+/* ------------------------------------------------------------------ */
+/* Tâches (to-do)                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Un élément à faire, regroupé par catégorie libre, avec état terminé
+ *  et marqueur d'urgence. Isolé par profil client. */
+export interface Task {
+  id: string;
+  title: string;
+  /** Catégorie libre (ex. "Facturation", "Suivi client"). Vide =
+   *  affiché sous « Sans catégorie ». */
+  category: string;
+  urgent: boolean;
+  done: boolean;
+  createdAt: number;
+  /** Horodatage de complétion (utile pour trier les tâches faites,
+   *  ou pour un futur historique). null tant que non cochée. */
+  doneAt: number | null;
+  updatedAt: number;
+}
+
 /** Une période (semaine ou mois) mise de côté par l'utilisateur : elle
  *  n'apparaît plus dans les listes de la page Timer mais reste accessible
  *  via la boîte « Archives ». Aucune donnée n'est perdue. */

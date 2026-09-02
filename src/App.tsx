@@ -11,6 +11,7 @@ import {
   Pencil,
   Trash2,
   Check,
+  ListTodo,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { TimerScreen } from "@/features/timer/TimerScreen";
 import { CrmScreen } from "@/features/crm/CrmScreen";
 import { NotesScreen } from "@/features/notes/NotesScreen";
 import { ClientInfoScreen } from "@/features/clients/ClientInfoScreen";
+import { TasksScreen } from "@/features/tasks/TasksScreen";
 import { ProfileSwitcher } from "@/features/profiles/ProfileSwitcher";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useNotebooks } from "@/hooks/useNotebooks";
@@ -26,7 +28,7 @@ import type { Notebook } from "@/types";
 
 /** Vue active de l'app. Une chaîne préfixée `notebook:<id>` désigne un
  *  cahier dynamique ; les vues statiques ont un id littéral. */
-type StaticView = "timer" | "crm" | "clients";
+type StaticView = "timer" | "crm" | "clients" | "tasks";
 type View = StaticView | `notebook:${string}`;
 
 interface NavStatic {
@@ -37,6 +39,7 @@ interface NavStatic {
 
 const STATIC_NAV: NavStatic[] = [
   { id: "timer", label: "Timer & Stats", icon: <Timer className="h-5 w-5" /> },
+  { id: "tasks", label: "Tâches", icon: <ListTodo className="h-5 w-5" /> },
   { id: "crm", label: "Suivi Démarchage", icon: <Contact2 className="h-5 w-5" /> },
   { id: "clients", label: "Info client", icon: <UserRound className="h-5 w-5" /> },
 ];
@@ -90,6 +93,8 @@ export default function App() {
         return <CrmScreen />;
       case "clients":
         return <ClientInfoScreen />;
+      case "tasks":
+        return <TasksScreen />;
       default:
         return <TimerScreen />;
     }
