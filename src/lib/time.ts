@@ -18,13 +18,28 @@ export function formatDuration(totalSec: number): string {
   return `${pad(h)}:${pad(m)}:${pad(sec)}`;
 }
 
-/** Version compacte pour l'historique, ex. "2h 15m" ou "45m". */
+/**
+ * Version compacte pour l'historique, ex. "2h 15m 36s" ou "45m 12s".
+ *
+ * IMPORTANT (facturation) : les secondes sont TOUJOURS incluses quand
+ * elles sont non nulles. Une version précédente les ignorait et pouvait
+ * faire perdre plusieurs minutes cumulées à l'utilisateur sur un mois.
+ */
 export function formatCompact(totalSec: number): string {
-  const s = Math.max(0, Math.floor(totalSec));
+  const s = Math.max(0, Math.round(totalSec));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (h > 0) return `${h}h ${m.toString().padStart(2, "0")}m`;
-  if (m > 0) return `${m}m`;
+  const sec = s % 60;
+  const pad = (n: number) => n.toString().padStart(2, "0");
+
+  if (h > 0) {
+    return sec > 0
+      ? `${h}h ${pad(m)}m ${pad(sec)}s`
+      : `${h}h ${pad(m)}m`;
+  }
+  if (m > 0) {
+    return sec > 0 ? `${m}m ${pad(sec)}s` : `${m}m`;
+  }
   return `${s}s`;
 }
 
