@@ -6,21 +6,26 @@ import { DEFAULT_NOTEBOOK_IDS, type Notebook } from "@/types";
 
 type NotebookPatch = Partial<Pick<Notebook, "name">>;
 
-/** Cahiers par défaut à la première utilisation d'un profil. Les `id` sont
- *  stables (`"sav"`, `"demarchage"`) car les notes historiques Maddyness
- *  ont leur `category` qui pointe déjà vers ces valeurs — les préserver
- *  garde ces notes rattachées à leur cahier d'origine. */
+/** Cahiers par défaut à la première utilisation d'un profil.
+ *  Ids générés via `uid()` : la colonne `id` de la table `notebooks` est
+ *  clé primaire GLOBALE en D1, donc des ids littéraux (ex. "sav") ne
+ *  pourraient exister qu'une seule fois tous profils confondus.
+ *  (Les notes historiques de Maddyness référencent déjà leurs cahiers
+ *  par leurs ids existants, elles ne sont pas affectées.) */
 function makeDefaultNotebooks(): Notebook[] {
   const now = Date.now();
+  // On garde une référence à DEFAULT_NOTEBOOK_IDS pour signifier l'intention
+  // historique, même si on n'en consomme plus les valeurs ici.
+  void DEFAULT_NOTEBOOK_IDS;
   return [
     {
-      id: DEFAULT_NOTEBOOK_IDS.sav,
+      id: uid(),
       name: "SAV",
       createdAt: now,
       updatedAt: now,
     },
     {
-      id: DEFAULT_NOTEBOOK_IDS.demarchage,
+      id: uid(),
       name: "Démarchage",
       createdAt: now,
       updatedAt: now,
@@ -44,9 +49,11 @@ export function useNotebooks() {
     setLoading(true);
     db.getNotebooks(activeProfileId).then((data) => {
       if (data.length === 0) {
-        const seed = makeDefaultNotebooks();
-        setNotebooks(seed);
-        void db.saveNotebooks(activeProfileId, seed);
+        // Profil vierge : on AFFICHE les deux cahiers par défaut sans
+        // écrire en D1. Persistés à la première action (ajout / renommage
+        // / suppression). Evite la race entre le seed et une action
+        // utilisateur rapide (cf. même fix pour useActivities).
+        setNotebooks(makeDefaultNotebooks());
       } else {
         setNotebooks(data);
       }
