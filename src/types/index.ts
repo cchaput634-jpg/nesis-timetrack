@@ -281,6 +281,7 @@ export type ProspectStatus =
   | "relance_2"
   | "echange_booke"
   | "gagne"
+  | "refus"
   | "archive";
 
 /** Fiche prospect issue du système de prospection signal-based (treg)
@@ -392,7 +393,7 @@ export const PROSPECT_STATUS_META: Record<
   },
   relance_2: {
     label: "Relance 2",
-    badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
+    badgeClass: "bg-orange-200/80 text-orange-950 border-orange-400",
   },
   echange_booke: {
     label: "Échange 20 min",
@@ -401,6 +402,10 @@ export const PROSPECT_STATUS_META: Record<
   gagne: {
     label: "Gagné",
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+  },
+  refus: {
+    label: "Refus",
+    badgeClass: "bg-red-100 text-red-800 border-red-300",
   },
   archive: {
     label: "Archivé",

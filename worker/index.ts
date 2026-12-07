@@ -269,6 +269,7 @@ function normalizeStatus(raw: unknown): string {
     "relance_2",
     "echange_booke",
     "gagne",
+    "refus",
     "archive",
   ];
   return allowed.includes(v) ? v : "a_contacter";

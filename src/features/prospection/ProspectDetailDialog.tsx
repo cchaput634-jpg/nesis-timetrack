@@ -61,6 +61,7 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "relance_2",
   "echange_booke",
   "gagne",
+  "refus",
   "archive",
 ];
 
@@ -120,7 +121,7 @@ export function ProspectDetailDialog({
     if (status === "contacte" && !prospect.nextFollowUpDate) {
       patch.nextFollowUpDate = addDaysIsoDate(4);
     }
-    if (status === "gagne" || status === "archive") {
+    if (status === "gagne" || status === "refus" || status === "archive") {
       patch.nextFollowUpDate = null;
     }
     onUpdate(prospect.id, patch);

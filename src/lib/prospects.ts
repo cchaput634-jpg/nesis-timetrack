@@ -52,6 +52,7 @@ function normalizeStatus(raw: unknown): ProspectStatus {
     "relance_2",
     "echange_booke",
     "gagne",
+    "refus",
     "archive",
   ];
   return (allowed as string[]).includes(v) ? (v as ProspectStatus) : "a_contacter";
@@ -255,7 +256,13 @@ export function addDaysIsoDate(days: number): string {
 
 /** Indique si la relance d'un prospect actif est due aujourd'hui ou en retard. */
 export function isFollowUpDue(prospect: Prospect, today = todayIsoDate()): boolean {
-  if (prospect.status === "gagne" || prospect.status === "archive") return false;
+  if (
+    prospect.status === "gagne" ||
+    prospect.status === "refus" ||
+    prospect.status === "archive"
+  ) {
+    return false;
+  }
   if (!prospect.nextFollowUpDate) return false;
   return prospect.nextFollowUpDate <= today;
 }

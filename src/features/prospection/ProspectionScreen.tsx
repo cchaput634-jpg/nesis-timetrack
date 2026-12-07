@@ -53,6 +53,7 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "relance_2",
   "echange_booke",
   "gagne",
+  "refus",
   "archive",
 ];
 
@@ -99,7 +100,7 @@ export function ProspectionScreen({
     let booked = 0;
     let active = 0;
     for (const p of prospects) {
-      if (p.status !== "archive") active++;
+      if (p.status !== "archive" && p.status !== "refus") active++;
       if (p.status === "a_contacter") toContact++;
       if (p.status === "echange_booke") booked++;
       if (isFollowUpDue(p, today)) followUpsDue++;
@@ -175,7 +176,7 @@ export function ProspectionScreen({
     if (status === "contacte" && !prospect.nextFollowUpDate) {
       patch.nextFollowUpDate = addDaysIsoDate(4);
     }
-    if (status === "gagne" || status === "archive") {
+    if (status === "gagne" || status === "refus" || status === "archive") {
       patch.nextFollowUpDate = null;
     }
     updateProspect(prospect.id, patch);
@@ -456,6 +457,7 @@ export function ProspectionScreen({
                         {!due &&
                           p.nextFollowUpDate &&
                           p.status !== "gagne" &&
+                          p.status !== "refus" &&
                           p.status !== "archive" && (
                             <span className="inline-flex items-center gap-1">
                               · <Calendar className="h-3 w-3" />
