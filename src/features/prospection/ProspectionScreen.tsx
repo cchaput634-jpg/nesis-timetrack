@@ -56,10 +56,10 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "archive",
 ];
 
-function scoreBadgeClass(score: number): string {
-  if (score >= 8) return "bg-emerald-100 text-emerald-800 border-emerald-200";
-  if (score >= 6) return "bg-amber-100 text-amber-800 border-amber-200";
-  return "bg-slate-100 text-slate-700 border-slate-200";
+function scoreBoxClass(score: number): string {
+  if (score >= 8) return "bg-primary/10 text-primary border-primary/25";
+  if (score >= 6) return "bg-secondary text-foreground border-border";
+  return "bg-muted text-muted-foreground border-border";
 }
 
 export function ProspectionScreen({
@@ -403,83 +403,79 @@ export function ProspectionScreen({
                 key={p.id}
                 className={cn(
                   "transition-colors hover:border-primary/40",
-                  due && "border-amber-300 bg-amber-50/20"
+                  due && "border-amber-300"
                 )}
               >
-                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                   {/* Zone cliquable → ouvre la fiche complète */}
                   <button
                     type="button"
                     onClick={() => setSelectedId(p.id)}
-                    className="min-w-0 flex-1 text-left"
+                    className="flex min-w-0 flex-1 items-start gap-3.5 text-left"
                   >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={cn(
-                          "rounded-full border px-2 py-0.5 text-[11px] font-semibold",
-                          scoreBadgeClass(p.score)
-                        )}
-                      >
-                        {p.score}/10
-                      </span>
-                      <span
-                        className={cn(
-                          "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          trackMeta.badgeClass
-                        )}
-                      >
-                        {trackMeta.shortLabel}
-                      </span>
-                      <span
-                        className={cn(
-                          "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          signalMeta.badgeClass
-                        )}
-                      >
-                        {signalMeta.label}
-                      </span>
-                      {due && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                          <AlertCircle className="h-3 w-3" />
-                          Relance due ({p.nextFollowUpDate})
-                        </span>
+                    {/* Macaron Score Nesis */}
+                    <div
+                      className={cn(
+                        "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border tabular-nums",
+                        scoreBoxClass(p.score)
                       )}
-                      {!due && p.nextFollowUpDate && p.status !== "gagne" && p.status !== "archive" && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                          <Calendar className="h-3 w-3" />
-                          Relance {p.nextFollowUpDate}
-                        </span>
-                      )}
+                      title={`Score ${p.score}/10`}
+                    >
+                      <span className="text-base font-bold leading-none">
+                        {p.score}
+                      </span>
+                      <span className="mt-0.5 text-[10px] opacity-70">/10</span>
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="font-semibold text-foreground">
-                        {p.companyName}
-                      </span>
-                      {fullName && (
-                        <span className="text-sm text-foreground/80">
-                          — {fullName}
-                          {p.role ? ` (${p.role})` : ""}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-base font-semibold tracking-tight text-foreground">
+                          {p.companyName}
                         </span>
-                      )}
-                    </div>
-
-                    {(p.sector || p.companySize || p.location) && (
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {[p.sector, p.companySize, p.location]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {fullName && (
+                          <span className="text-sm text-muted-foreground">
+                            {fullName}
+                            {p.role ? ` · ${p.role}` : ""}
+                          </span>
+                        )}
                       </div>
-                    )}
 
-                    {p.signalSummary && (
-                      <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
-                        {p.signalSummary}
-                      </p>
-                    )}
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <span className="font-medium text-primary">
+                          {trackMeta.shortLabel}
+                        </span>
+                        {p.sector && <span>· {p.sector}</span>}
+                        {p.companySize && <span>· {p.companySize}</span>}
+                        {p.location && <span>· {p.location}</span>}
+                        {due && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 border border-amber-200">
+                            <AlertCircle className="h-3 w-3" />
+                            Relance {p.nextFollowUpDate}
+                          </span>
+                        )}
+                        {!due &&
+                          p.nextFollowUpDate &&
+                          p.status !== "gagne" &&
+                          p.status !== "archive" && (
+                            <span className="inline-flex items-center gap-1">
+                              · <Calendar className="h-3 w-3" />
+                              {p.nextFollowUpDate}
+                            </span>
+                          )}
+                      </div>
+
+                      {p.signalSummary && (
+                        <p className="mt-2 line-clamp-1 border-l-2 border-primary/40 pl-2.5 text-xs text-foreground/80">
+                          <span className="font-medium text-muted-foreground">
+                            {signalMeta.label} :{" "}
+                          </span>
+                          {p.signalSummary}
+                        </p>
+                      )}
+                    </div>
                   </button>
 
-                  {/* Colonne droite : statut inline + liens rapides */}
+                  {/* Colonne droite : statut inline + liens essentiels */}
                   <div className="flex shrink-0 flex-row items-center justify-between gap-2 sm:flex-col sm:items-end">
                     <select
                       aria-label={`Statut de ${p.companyName}`}
@@ -493,7 +489,11 @@ export function ProspectionScreen({
                       )}
                     >
                       {STATUS_OPTIONS.map((st) => (
-                        <option key={st} value={st} className="bg-background text-foreground">
+                        <option
+                          key={st}
+                          value={st}
+                          className="bg-background text-foreground"
+                        >
                           {PROSPECT_STATUS_META[st].label}
                         </option>
                       ))}
@@ -503,7 +503,7 @@ export function ProspectionScreen({
                       {p.phone && (
                         <a
                           href={`tel:${p.phone}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-primary"
                           title={`Appeler ${p.phone}`}
                         >
                           <Phone className="h-3.5 w-3.5" />
@@ -512,7 +512,7 @@ export function ProspectionScreen({
                       {p.email && (
                         <a
                           href={`mailto:${p.email}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-primary"
                           title={`Écrire à ${p.email}`}
                         >
                           <Mail className="h-3.5 w-3.5" />
@@ -523,7 +523,7 @@ export function ProspectionScreen({
                           href={p.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-md border text-sky-700 hover:bg-accent"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-primary"
                           title="Ouvrir le profil LinkedIn"
                         >
                           <Linkedin className="h-3.5 w-3.5" />
@@ -534,7 +534,7 @@ export function ProspectionScreen({
                           href={p.signalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-md border text-amber-700 hover:bg-accent"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-primary"
                           title="Voir le signal d'origine"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />

@@ -11,10 +11,8 @@ import {
   Mail,
   Pencil,
   Phone,
-  Sparkles,
   Trash2,
   UserPlus,
-  Zap,
 } from "lucide-react";
 import {
   Dialog,
@@ -66,10 +64,10 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "archive",
 ];
 
-function scoreBadgeClass(score: number): string {
-  if (score >= 8) return "bg-emerald-100 text-emerald-800 border-emerald-200";
-  if (score >= 6) return "bg-amber-100 text-amber-800 border-amber-200";
-  return "bg-slate-100 text-slate-700 border-slate-200";
+function scoreBoxClass(score: number): string {
+  if (score >= 8) return "bg-primary/10 text-primary border-primary/25";
+  if (score >= 6) return "bg-secondary text-foreground border-border";
+  return "bg-muted text-muted-foreground border-border";
 }
 
 export function ProspectDetailDialog({
@@ -132,204 +130,207 @@ export function ProspectDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl gap-5 p-6">
+        {/* En-tête sobre DA Nesis */}
         <DialogHeader className="pr-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
+          <div className="flex items-start gap-3.5">
+            <div
               className={cn(
-                "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                scoreBadgeClass(prospect.score)
+                "flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border tabular-nums",
+                scoreBoxClass(prospect.score)
               )}
             >
-              {prospect.score}/10
-            </span>
-            <span
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                trackMeta.badgeClass
-              )}
-            >
-              {trackMeta.label}
-            </span>
-            <span className="rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-              Canal conseillé : {channelMeta.label}
-            </span>
-          </div>
-          <DialogTitle className="pt-1 text-xl">
-            {prospect.companyName}
-          </DialogTitle>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            {fullName && (
-              <span className="font-medium text-foreground">{fullName}</span>
-            )}
-            {prospect.role && <span>· {prospect.role}</span>}
-            {prospect.sector && <span>· {prospect.sector}</span>}
-            {prospect.companySize && <span>· {prospect.companySize}</span>}
-            {prospect.location && <span>· {prospect.location}</span>}
+              <span className="text-lg font-bold leading-none">
+                {prospect.score}
+              </span>
+              <span className="mt-0.5 text-[10px] opacity-70">/10</span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-primary">
+                  {trackMeta.label}
+                </span>
+                <span className="text-muted-foreground">
+                  · Canal conseillé : {channelMeta.label}
+                </span>
+              </div>
+              <DialogTitle className="mt-0.5 text-xl tracking-tight">
+                {prospect.companyName}
+              </DialogTitle>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {fullName && (
+                  <span className="font-medium text-foreground">
+                    {fullName}
+                  </span>
+                )}
+                {prospect.role && ` · ${prospect.role}`}
+                {prospect.sector && ` · ${prospect.sector}`}
+                {prospect.companySize && ` · ${prospect.companySize}`}
+                {prospect.location && ` · ${prospect.location}`}
+              </p>
+            </div>
           </div>
         </DialogHeader>
 
-        {/* Actions rapides multicanales */}
-        <div className="flex flex-wrap items-center gap-2 border-y py-3">
-          {prospect.phone && (
-            <div className="inline-flex items-center">
-              <Button asChild size="sm" variant="default" className="rounded-r-none">
-                <a href={`tel:${prospect.phone}`}>
-                  <Phone className="h-3.5 w-3.5" />
-                  {prospect.phone}
+        {/* Coordonnées directes — 2 colonnes aérées */}
+        <div className="space-y-2.5 border-y py-4">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {prospect.phone && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2">
+                <a
+                  href={`tel:${prospect.phone}`}
+                  className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground hover:text-primary"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{prospect.phone}</span>
                   {prospect.phoneVerified && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-200" />
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      aria-label="Vérifié"
+                    />
                   )}
                 </a>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="rounded-l-none border-l-0 px-2"
-                onClick={() => copyText("phone", prospect.phone)}
-                title="Copier le numéro"
-              >
-                {copiedField === "phone" ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={() => copyText("phone", prospect.phone)}
+                  className="rounded p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                  title="Copier le numéro"
+                >
+                  {copiedField === "phone" ? (
+                    <Check className="h-3.5 w-3.5 text-primary" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
 
-          {prospect.email && (
-            <div className="inline-flex items-center">
-              <Button asChild size="sm" variant="outline" className="rounded-r-none">
-                <a href={`mailto:${prospect.email}`}>
-                  <Mail className="h-3.5 w-3.5" />
-                  {prospect.email}
+            {prospect.email && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2">
+                <a
+                  href={`mailto:${prospect.email}`}
+                  className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground hover:text-primary"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{prospect.email}</span>
                   {prospect.emailVerified && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      aria-label="Vérifié"
+                    />
                   )}
                 </a>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="rounded-l-none border-l-0 px-2"
-                onClick={() => copyText("email", prospect.email)}
-                title="Copier l'email"
-              >
-                {copiedField === "email" ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
+                <button
+                  type="button"
+                  onClick={() => copyText("email", prospect.email)}
+                  className="rounded p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                  title="Copier l'email"
+                >
+                  {copiedField === "email" ? (
+                    <Check className="h-3.5 w-3.5 text-primary" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {(prospect.linkedinUrl ||
+            prospect.companyLinkedinUrl ||
+            prospect.website) && (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {prospect.linkedinUrl && (
+                <Button asChild size="sm" variant="outline" className="h-8 text-xs">
+                  <a
+                    href={prospect.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Linkedin className="h-3.5 w-3.5 text-primary" />
+                    Profil LinkedIn
+                  </a>
+                </Button>
+              )}
+              {prospect.companyLinkedinUrl && (
+                <Button asChild size="sm" variant="outline" className="h-8 text-xs">
+                  <a
+                    href={prospect.companyLinkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                    Page entreprise
+                  </a>
+                </Button>
+              )}
+              {prospect.website && (
+                <Button asChild size="sm" variant="outline" className="h-8 text-xs">
+                  <a
+                    href={prospect.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+                    Site web
+                  </a>
+                </Button>
+              )}
             </div>
-          )}
-
-          {prospect.linkedinUrl && (
-            <Button asChild size="sm" variant="outline">
-              <a
-                href={prospect.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Linkedin className="h-3.5 w-3.5 text-sky-700" />
-                Profil LinkedIn
-              </a>
-            </Button>
-          )}
-
-          {prospect.companyLinkedinUrl && (
-            <Button asChild size="sm" variant="outline">
-              <a
-                href={prospect.companyLinkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Building2 className="h-3.5 w-3.5 text-sky-700" />
-                Page entreprise
-              </a>
-            </Button>
-          )}
-
-          {prospect.website && (
-            <Button asChild size="sm" variant="outline">
-              <a
-                href={prospect.website}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Globe className="h-3.5 w-3.5" />
-                Site web
-              </a>
-            </Button>
           )}
         </div>
 
-        {/* Signal détecté */}
-        <div className="space-y-2 rounded-lg border bg-muted/30 p-3.5">
+        {/* Bloc 1 : Pourquoi maintenant ? (Signal) */}
+        <div className="space-y-2 rounded-xl border bg-muted/35 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-amber-600" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Signal détecté
-              </span>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                  signalMeta.badgeClass
-                )}
-              >
-                {signalMeta.label}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+                Signal · {signalMeta.label}
               </span>
               {prospect.signalDate && (
-                <span className="text-xs text-muted-foreground">
-                  · {prospect.signalDate}
+                <span className="text-muted-foreground">
+                  {prospect.signalDate}
                 </span>
               )}
               {prospect.signalSource && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-muted-foreground">
                   ({prospect.signalSource})
                 </span>
               )}
             </div>
             {prospect.signalUrl && (
-              <Button asChild size="sm" variant="secondary" className="h-7 text-xs">
-                <a
-                  href={prospect.signalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ouvrir le signal
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </Button>
+              <a
+                href={prospect.signalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Voir le signal
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             )}
           </div>
-          <p className="whitespace-pre-wrap text-sm">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
             {prospect.signalSummary || "Aucun résumé renseigné."}
           </p>
         </div>
 
-        {/* Angle & Preuve Nesis */}
+        {/* Bloc 2 : Comment l'aborder ? (Angle & Preuve Nesis) */}
         {(prospect.hookAngle || prospect.relevantProof) && (
-          <div className="space-y-2 rounded-lg border border-primary/20 bg-primary/5 p-3.5">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Angle d&apos;accroche & Preuve Nesis
-              </span>
+          <div className="space-y-2.5 rounded-xl border border-primary/20 border-l-4 border-l-primary bg-accent/40 p-4">
+            <div className="text-xs font-semibold uppercase tracking-wide text-primary">
+              Angle d&apos;accroche Nesis
             </div>
             {prospect.hookAngle && (
-              <p className="text-sm">
-                <span className="font-medium">Accroche : </span>
+              <p className="text-sm leading-relaxed text-foreground">
                 {prospect.hookAngle}
               </p>
             )}
             {prospect.relevantProof && (
-              <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">Preuve : </span>
+              <p className="border-t border-primary/15 pt-2 text-xs leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  Preuve à citer :{" "}
+                </span>
                 {prospect.relevantProof}
               </p>
             )}
@@ -446,7 +447,7 @@ export function ProspectDetailDialog({
             <Label htmlFor="detail-notes">Notes d&apos;échange</Label>
             <Textarea
               id="detail-notes"
-              rows={4}
+              rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               onBlur={saveNotesIfChanged}
@@ -459,27 +460,27 @@ export function ProspectDetailDialog({
         {(prospect.status === "gagne" ||
           prospect.status === "echange_booke" ||
           prospect.convertedProfileId) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-accent/50 p-3.5">
             <div className="text-sm">
               {prospect.convertedProfileId && convertedProfileExists ? (
                 <>
-                  <p className="font-medium text-emerald-900">
+                  <p className="font-medium text-foreground">
                     Profil client créé pour {prospect.companyName}
                   </p>
-                  <p className="text-xs text-emerald-700">
+                  <p className="text-xs text-muted-foreground">
                     Sa fiche Info client a été pré-remplie automatiquement.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-medium text-emerald-900">
+                  <p className="font-medium text-foreground">
                     {prospect.status === "gagne"
-                      ? "Prospect signé ! Créer son espace client ?"
+                      ? "Prospect signé — créer son espace client ?"
                       : "Prêt à convertir en profil client ?"}
                   </p>
-                  <p className="text-xs text-emerald-700">
-                    Crée le profil « {prospect.companyName} » dans le sélecteur
-                    et pré-remplit sa fiche Info client.
+                  <p className="text-xs text-muted-foreground">
+                    Crée le profil « {prospect.companyName} » et pré-remplit sa
+                    fiche Info client.
                   </p>
                 </>
               )}
@@ -488,7 +489,6 @@ export function ProspectDetailDialog({
               <Button
                 size="sm"
                 variant="outline"
-                className="border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100"
                 onClick={() => {
                   if (prospect.convertedProfileId) {
                     onOpenConvertedProfile(prospect.convertedProfileId);
@@ -499,11 +499,7 @@ export function ProspectDetailDialog({
                 Ouvrir le profil client
               </Button>
             ) : (
-              <Button
-                size="sm"
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
-                onClick={() => onConvertToClient(prospect)}
-              >
+              <Button size="sm" onClick={() => onConvertToClient(prospect)}>
                 <UserPlus className="h-4 w-4" />
                 Convertir en client
               </Button>
@@ -524,7 +520,7 @@ export function ProspectDetailDialog({
               }}
             >
               <Pencil className="h-3.5 w-3.5" />
-              Modifier la fiche
+              Modifier
             </Button>
             <Button
               type="button"
