@@ -366,10 +366,11 @@ export function ProspectFormDialog({
               <Label htmlFor="pf-offer-desc">Descriptif de l&apos;offre</Label>
               <Textarea
                 id="pf-offer-desc"
-                rows={4}
+                rows={8}
                 value={form.offerDescription}
                 onChange={(e) => set("offerDescription", e.target.value)}
                 placeholder="Missions détaillées, volume horaire, outils, contexte de l'offre…"
+                className="min-h-[180px] resize-y"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

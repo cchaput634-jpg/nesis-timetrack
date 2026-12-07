@@ -335,12 +335,12 @@ export function ProspectDetailDialog({
           </Label>
           <Textarea
             id="detail-offer-description"
-            rows={4}
+            rows={10}
             value={offerDescription}
             onChange={(e) => setOfferDescription(e.target.value)}
             onBlur={saveTextFieldsIfChanged}
             placeholder="Détails de l'offre d'emploi ou du besoin identifié (missions, volume horaire, outils, profil recherché)…"
-            className="bg-muted/20 text-sm leading-relaxed"
+            className="min-h-[220px] resize-y bg-muted/20 text-sm leading-relaxed"
           />
         </div>
 
