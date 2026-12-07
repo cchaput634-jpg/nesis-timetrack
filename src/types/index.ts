@@ -300,6 +300,7 @@ export interface Prospect {
   signalType: ProspectSignalType;
   signalDate: string;
   signalSummary: string;
+  offerDescription: string;
   signalUrl: string;
   signalSource: string;
   recommendedChannel: ProspectChannel;

@@ -44,6 +44,7 @@ const EMPTY_DRAFT: ProspectDraft = {
   signalType: "job_posting",
   signalDate: "",
   signalSummary: "",
+  offerDescription: "",
   signalUrl: "",
   signalSource: "linkedin",
   recommendedChannel: "telephone",
@@ -359,6 +360,16 @@ export function ProspectFormDialog({
                 value={form.signalSummary}
                 onChange={(e) => set("signalSummary", e.target.value)}
                 placeholder="Recrute une assistante administrative temps partiel…"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pf-offer-desc">Descriptif de l&apos;offre</Label>
+              <Textarea
+                id="pf-offer-desc"
+                rows={4}
+                value={form.offerDescription}
+                onChange={(e) => set("offerDescription", e.target.value)}
+                placeholder="Missions détaillées, volume horaire, outils, contexte de l'offre…"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

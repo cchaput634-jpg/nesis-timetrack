@@ -82,11 +82,15 @@ export function ProspectDetailDialog({
   convertedProfileExists,
 }: ProspectDetailDialogProps) {
   const [notes, setNotes] = useState("");
+  const [offerDescription, setOfferDescription] = useState("");
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
-    if (prospect) setNotes(prospect.notes);
-  }, [prospect?.id, prospect?.notes]);
+    if (prospect) {
+      setNotes(prospect.notes);
+      setOfferDescription(prospect.offerDescription ?? "");
+    }
+  }, [prospect?.id, prospect?.notes, prospect?.offerDescription]);
 
   if (!prospect) return null;
 
@@ -122,9 +126,14 @@ export function ProspectDetailDialog({
     onUpdate(prospect.id, patch);
   };
 
-  const saveNotesIfChanged = () => {
-    if (notes !== prospect.notes) {
-      onUpdate(prospect.id, { notes });
+  const saveTextFieldsIfChanged = () => {
+    const patch: Partial<Omit<Prospect, "id" | "createdAt">> = {};
+    if (notes !== prospect.notes) patch.notes = notes;
+    if (offerDescription !== (prospect.offerDescription ?? "")) {
+      patch.offerDescription = offerDescription;
+    }
+    if (Object.keys(patch).length > 0) {
+      onUpdate(prospect.id, patch);
     }
   };
 
@@ -315,6 +324,25 @@ export function ProspectDetailDialog({
           </p>
         </div>
 
+        {/* Bloc 1 bis : Descriptif de l'offre */}
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="detail-offer-description"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
+            Descriptif de l&apos;offre
+          </Label>
+          <Textarea
+            id="detail-offer-description"
+            rows={4}
+            value={offerDescription}
+            onChange={(e) => setOfferDescription(e.target.value)}
+            onBlur={saveTextFieldsIfChanged}
+            placeholder="Détails de l'offre d'emploi ou du besoin identifié (missions, volume horaire, outils, profil recherché)…"
+            className="bg-muted/20 text-sm leading-relaxed"
+          />
+        </div>
+
         {/* Bloc 2 : Comment l'aborder ? (Angle & Preuve Nesis) */}
         {(prospect.hookAngle || prospect.relevantProof) && (
           <div className="space-y-2.5 rounded-xl border border-primary/20 border-l-4 border-l-primary bg-accent/40 p-4">
@@ -450,7 +478,7 @@ export function ProspectDetailDialog({
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              onBlur={saveNotesIfChanged}
+              onBlur={saveTextFieldsIfChanged}
               placeholder="Résumé de l'appel, message envoyé, objections, prochaines étapes…"
             />
           </div>
@@ -515,7 +543,7 @@ export function ProspectDetailDialog({
               variant="outline"
               size="sm"
               onClick={() => {
-                saveNotesIfChanged();
+                saveTextFieldsIfChanged();
                 onEdit(prospect);
               }}
             >
@@ -536,7 +564,7 @@ export function ProspectDetailDialog({
           <Button
             type="button"
             onClick={() => {
-              saveNotesIfChanged();
+              saveTextFieldsIfChanged();
               onOpenChange(false);
             }}
           >

@@ -348,6 +348,13 @@ function normalizeIncomingProspect(
     signalType: normalizeSignalType(raw.signalType ?? signal.type),
     signalDate: str(raw.signalDate, signal.date),
     signalSummary: str(raw.signalSummary, signal.summary),
+    offerDescription: str(
+      raw.offerDescription,
+      raw.offer_description,
+      signal.offer_description,
+      signal.job_description,
+      signal.description
+    ),
     signalUrl: str(raw.signalUrl, signal.url),
     signalSource: str(raw.signalSource, signal.source),
     recommendedChannel: normalizeChannel(
@@ -398,11 +405,11 @@ function prospectInsertStatement(
     `INSERT INTO prospects (
       id, firstName, lastName, role, companyName, sector, companySize, location,
       companyLinkedinUrl, track, score, signalType, signalDate, signalSummary,
-      signalUrl, signalSource, recommendedChannel, hookAngle, relevantProof,
-      linkedinUrl, website, email, emailVerified, phone, phoneVerified,
-      status, lastContactDate, nextFollowUpDate, notes, weekBatch,
+      offerDescription, signalUrl, signalSource, recommendedChannel, hookAngle,
+      relevantProof, linkedinUrl, website, email, emailVerified, phone,
+      phoneVerified, status, lastContactDate, nextFollowUpDate, notes, weekBatch,
       convertedProfileId, createdAt, updatedAt
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     item.id,
     item.firstName,
@@ -418,6 +425,7 @@ function prospectInsertStatement(
     item.signalType,
     item.signalDate,
     item.signalSummary,
+    item.offerDescription,
     item.signalUrl,
     item.signalSource,
     item.recommendedChannel,
@@ -822,6 +830,7 @@ async function ensureSchema(env: Env): Promise<void> {
         signalType TEXT DEFAULT 'other',
         signalDate TEXT DEFAULT '',
         signalSummary TEXT DEFAULT '',
+        offerDescription TEXT DEFAULT '',
         signalUrl TEXT DEFAULT '',
         signalSource TEXT DEFAULT '',
         recommendedChannel TEXT DEFAULT 'linkedin',
@@ -854,6 +863,7 @@ async function ensureSchema(env: Env): Promise<void> {
     `ALTER TABLE notes ADD COLUMN profileId TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE clients ADD COLUMN profileId TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE activities ADD COLUMN profileId TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE prospects ADD COLUMN offerDescription TEXT DEFAULT ''`,
   ];
   for (const sql of alters) {
     try {

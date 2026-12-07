@@ -123,6 +123,13 @@ export function normalizeProspectInput(raw: unknown): Prospect | null {
     signalType: normalizeSignalType(obj.signalType ?? signal.type),
     signalDate: str(obj.signalDate, signal.date),
     signalSummary: str(obj.signalSummary, signal.summary),
+    offerDescription: str(
+      obj.offerDescription,
+      obj.offer_description,
+      signal.offer_description,
+      signal.job_description,
+      signal.description
+    ),
     signalUrl: str(obj.signalUrl, signal.url),
     signalSource: str(obj.signalSource, signal.source),
     recommendedChannel: normalizeChannel(

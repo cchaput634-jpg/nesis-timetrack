@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS prospects (
   signalType         TEXT DEFAULT 'other',
   signalDate         TEXT DEFAULT '',
   signalSummary      TEXT DEFAULT '',
+  offerDescription   TEXT DEFAULT '',
   signalUrl          TEXT DEFAULT '',
   signalSource       TEXT DEFAULT '',
   recommendedChannel TEXT DEFAULT 'linkedin',
