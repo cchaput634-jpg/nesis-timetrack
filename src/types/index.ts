@@ -380,30 +380,30 @@ export const PROSPECT_STATUS_META: Record<
 > = {
   a_contacter: {
     label: "À contacter",
-    badgeClass: "bg-accent text-accent-foreground border-primary/25",
+    badgeClass: "bg-sky-100 text-sky-800 border-sky-300",
   },
   contacte: {
     label: "Contacté",
-    badgeClass: "bg-secondary text-foreground border-border",
+    badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
   },
   relance_1: {
     label: "Relance 1",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    badgeClass: "bg-amber-100 text-amber-900 border-amber-300",
   },
   relance_2: {
     label: "Relance 2",
-    badgeClass: "bg-amber-100/70 text-amber-900 border-amber-300",
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
   },
   echange_booke: {
     label: "Échange 20 min",
-    badgeClass: "bg-primary/15 text-primary border-primary/30",
+    badgeClass: "bg-violet-100 text-violet-800 border-violet-300",
   },
   gagne: {
     label: "Gagné",
-    badgeClass: "bg-primary text-primary-foreground border-primary",
+    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
   },
   archive: {
     label: "Archivé",
-    badgeClass: "bg-muted text-muted-foreground border-border",
+    badgeClass: "bg-slate-100 text-slate-500 border-slate-200",
   },
 };
