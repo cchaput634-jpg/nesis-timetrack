@@ -12,6 +12,7 @@ import {
   Trash2,
   Check,
   ListTodo,
+  Radar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -21,14 +22,17 @@ import { CrmScreen } from "@/features/crm/CrmScreen";
 import { NotesScreen } from "@/features/notes/NotesScreen";
 import { ClientInfoScreen } from "@/features/clients/ClientInfoScreen";
 import { TasksScreen } from "@/features/tasks/TasksScreen";
+import { ProspectionScreen } from "@/features/prospection/ProspectionScreen";
 import { ProfileSwitcher } from "@/features/profiles/ProfileSwitcher";
+import { useProfileContext } from "@/context/ProfileContext";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useNotebooks } from "@/hooks/useNotebooks";
 import type { Notebook } from "@/types";
 
 /** Vue active de l'app. Une chaîne préfixée `notebook:<id>` désigne un
- *  cahier dynamique ; les vues statiques ont un id littéral. */
-type StaticView = "timer" | "crm" | "clients" | "tasks";
+ *  cahier dynamique ; les vues statiques ont un id littéral.
+ *  `prospection` est globale à Nesis (hors profils clients). */
+type StaticView = "prospection" | "timer" | "crm" | "clients" | "tasks";
 type View = StaticView | `notebook:${string}`;
 
 interface NavStatic {
@@ -47,6 +51,7 @@ const STATIC_NAV: NavStatic[] = [
 export default function App() {
   const [view, setView] = useState<View>("timer");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { setActiveProfileId } = useProfileContext();
   const { notebooks, addNotebook, updateNotebook, deleteNotebook } =
     useNotebooks();
 
@@ -59,6 +64,7 @@ export default function App() {
 
   /** Label de l'en-tête (page courante). */
   const activeLabel = useMemo(() => {
+    if (view === "prospection") return "Prospection Nesis";
     if (activeNotebook) return activeNotebook.name;
     return STATIC_NAV.find((n) => n.id === view)?.label ?? "";
   }, [view, activeNotebook]);
@@ -87,6 +93,15 @@ export default function App() {
       );
     }
     switch (view) {
+      case "prospection":
+        return (
+          <ProspectionScreen
+            onOpenClientProfile={(profileId) => {
+              setActiveProfileId(profileId);
+              setView("clients");
+            }}
+          />
+        );
       case "timer":
         return <TimerScreen />;
       case "crm":
@@ -105,6 +120,17 @@ export default function App() {
       {/* Sidebar — fixe sur desktop */}
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-background lg:flex">
         <Brand />
+        <div className="border-b p-3">
+          <div className="mb-1.5 px-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            Espace Nesis
+          </div>
+          <NavItem
+            icon={<Radar className="h-5 w-5" />}
+            label="Prospection Nesis"
+            active={view === "prospection"}
+            onClick={() => setView("prospection")}
+          />
+        </div>
         <ProfileSwitcher />
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           {STATIC_NAV.map((item) => (
@@ -159,6 +185,20 @@ export default function App() {
                 >
                   <X className="h-5 w-5" />
                 </Button>
+              </div>
+              <div className="border-b p-3">
+                <div className="mb-1.5 px-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Espace Nesis
+                </div>
+                <NavItem
+                  icon={<Radar className="h-5 w-5" />}
+                  label="Prospection Nesis"
+                  active={view === "prospection"}
+                  onClick={() => {
+                    setView("prospection");
+                    setMobileOpen(false);
+                  }}
+                />
               </div>
               <ProfileSwitcher />
               <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">

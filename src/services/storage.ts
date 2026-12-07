@@ -6,6 +6,7 @@ import type {
   Company,
   Note,
   Notebook,
+  Prospect,
   Session,
   Task,
 } from "@/types";
@@ -21,9 +22,11 @@ import type {
  *   a ses activités, sessions, notes, entreprises et interlocuteurs à lui.
  */
 export interface StorageAdapter {
-  /* --- Profils (non scopés) --- */
+  /* --- Profils & Prospection Nesis (non scopés) --- */
   getProfiles(): Promise<ClientProfile[]>;
   saveProfiles(profiles: ClientProfile[]): Promise<void>;
+  getProspects(): Promise<Prospect[]>;
+  saveProspects(prospects: Prospect[]): Promise<void>;
   /** Rattache toutes les lignes orphelines D1 (profileId='') au profil
    *  demandé. Idempotent. Utilisé pour migrer les données pré-multi-profils. */
   adoptOrphans(profileId: string): Promise<void>;
@@ -71,6 +74,7 @@ const KEYS: Record<Collection, string> = {
   tasks: "tct.tasks.v1",
 };
 const PROFILES_KEY = "tct.profiles.v1";
+const PROSPECTS_KEY = "tct.prospects.v1";
 
 /* ------------------------------------------------------------------ */
 /* Cache local (LocalStorage)                                          */
@@ -106,7 +110,7 @@ function writeLocal<T>(key: string, value: T[]): void {
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api";
 
 async function apiGet<T>(
-  collection: Collection | "profiles",
+  collection: Collection | "profiles" | "prospects",
   profileId?: string
 ): Promise<T[]> {
   const qs = profileId ? `?profile=${encodeURIComponent(profileId)}` : "";
@@ -118,7 +122,7 @@ async function apiGet<T>(
 }
 
 async function apiPut<T>(
-  collection: Collection | "profiles",
+  collection: Collection | "profiles" | "prospects",
   data: T[],
   profileId?: string
 ): Promise<void> {
@@ -173,6 +177,38 @@ class HybridAdapter implements StorageAdapter {
       await apiPut("profiles", profiles);
     } catch (err) {
       console.warn("Sync D1 différée (profiles)", err);
+    }
+  }
+
+  async getProspects(): Promise<Prospect[]> {
+    const local = readLocal<Prospect>(PROSPECTS_KEY);
+    const flagKey = `${SYNC_FLAG_PREFIX}prospects`;
+    const hasSynced = localStorage.getItem(flagKey) === "1";
+    try {
+      const remote = await apiGet<Prospect>("prospects");
+      if (!hasSynced && remote.length === 0 && local.length > 0) {
+        try {
+          await apiPut("prospects", local);
+        } catch (err) {
+          console.warn("Migration D1 échouée (prospects)", err);
+        }
+        localStorage.setItem(flagKey, "1");
+        return local;
+      }
+      localStorage.setItem(flagKey, "1");
+      writeLocal(PROSPECTS_KEY, remote);
+      return remote;
+    } catch {
+      return local;
+    }
+  }
+
+  async saveProspects(prospects: Prospect[]): Promise<void> {
+    writeLocal(PROSPECTS_KEY, prospects);
+    try {
+      await apiPut("prospects", prospects);
+    } catch (err) {
+      console.warn("Sync D1 différée (prospects)", err);
     }
   }
 

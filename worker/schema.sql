@@ -51,3 +51,40 @@ CREATE TABLE IF NOT EXISTS activities (
   createdAt INTEGER,
   updatedAt INTEGER
 );
+
+-- Prospection Nesis (table globale, non scopée par profil client)
+CREATE TABLE IF NOT EXISTS prospects (
+  id                 TEXT PRIMARY KEY,
+  firstName          TEXT DEFAULT '',
+  lastName           TEXT DEFAULT '',
+  role               TEXT DEFAULT '',
+  companyName        TEXT NOT NULL,
+  sector             TEXT DEFAULT '',
+  companySize        TEXT DEFAULT '',
+  location           TEXT DEFAULT '',
+  companyLinkedinUrl TEXT DEFAULT '',
+  track              TEXT NOT NULL DEFAULT 'admin_flexible',
+  score              INTEGER DEFAULT 7,
+  signalType         TEXT DEFAULT 'other',
+  signalDate         TEXT DEFAULT '',
+  signalSummary      TEXT DEFAULT '',
+  signalUrl          TEXT DEFAULT '',
+  signalSource       TEXT DEFAULT '',
+  recommendedChannel TEXT DEFAULT 'linkedin',
+  hookAngle          TEXT DEFAULT '',
+  relevantProof      TEXT DEFAULT '',
+  linkedinUrl        TEXT DEFAULT '',
+  website            TEXT DEFAULT '',
+  email              TEXT DEFAULT '',
+  emailVerified      INTEGER DEFAULT 0,
+  phone              TEXT DEFAULT '',
+  phoneVerified      INTEGER DEFAULT 0,
+  status             TEXT NOT NULL DEFAULT 'a_contacter',
+  lastContactDate    TEXT,
+  nextFollowUpDate   TEXT,
+  notes              TEXT DEFAULT '',
+  weekBatch          TEXT DEFAULT '',
+  convertedProfileId TEXT,
+  createdAt          INTEGER,
+  updatedAt          INTEGER
+);

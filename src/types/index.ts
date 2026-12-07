@@ -258,3 +258,151 @@ export interface ClientInfo {
   createdAt: number;
   updatedAt: number;
 }
+
+/* ------------------------------------------------------------------ */
+/* Prospection Nesis (globale, hors profils clients)                   */
+/* ------------------------------------------------------------------ */
+
+export type ProspectTrack = "admin_flexible" | "sav_process";
+
+export type ProspectSignalType =
+  | "job_posting"
+  | "linkedin_post"
+  | "negative_review"
+  | "growth"
+  | "other";
+
+export type ProspectChannel = "telephone" | "linkedin" | "email";
+
+export type ProspectStatus =
+  | "a_contacter"
+  | "contacte"
+  | "relance_1"
+  | "relance_2"
+  | "echange_booke"
+  | "gagne"
+  | "archive";
+
+/** Fiche prospect issue du système de prospection signal-based (treg)
+ *  ou saisie manuellement. Globale à Nesis (non scopée par profil client). */
+export interface Prospect {
+  id: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  companyName: string;
+  sector: string;
+  companySize: string;
+  location: string;
+  companyLinkedinUrl: string;
+  track: ProspectTrack;
+  score: number;
+  signalType: ProspectSignalType;
+  signalDate: string;
+  signalSummary: string;
+  signalUrl: string;
+  signalSource: string;
+  recommendedChannel: ProspectChannel;
+  hookAngle: string;
+  relevantProof: string;
+  linkedinUrl: string;
+  website: string;
+  email: string;
+  emailVerified: boolean;
+  phone: string;
+  phoneVerified: boolean;
+  status: ProspectStatus;
+  lastContactDate: string | null;
+  nextFollowUpDate: string | null;
+  notes: string;
+  weekBatch: string;
+  /** Si converti en profil client, stocke l'id du ClientProfile créé. */
+  convertedProfileId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const PROSPECT_TRACK_META: Record<
+  ProspectTrack,
+  { label: string; shortLabel: string; badgeClass: string }
+> = {
+  admin_flexible: {
+    label: "Piste A · Admin flexible",
+    shortLabel: "Piste A · Admin",
+    badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+  },
+  sav_process: {
+    label: "Piste B · SAV & Process",
+    shortLabel: "Piste B · SAV",
+    badgeClass: "bg-purple-100 text-purple-800 border-purple-200",
+  },
+};
+
+export const PROSPECT_SIGNAL_META: Record<
+  ProspectSignalType,
+  { label: string; badgeClass: string }
+> = {
+  job_posting: {
+    label: "Offre d'emploi",
+    badgeClass: "bg-orange-100 text-orange-800 border-orange-200",
+  },
+  linkedin_post: {
+    label: "Post LinkedIn",
+    badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
+  },
+  negative_review: {
+    label: "Avis client SAV",
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+  },
+  growth: {
+    label: "Croissance",
+    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  },
+  other: {
+    label: "Autre signal",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+  },
+};
+
+export const PROSPECT_CHANNEL_META: Record<
+  ProspectChannel,
+  { label: string }
+> = {
+  telephone: { label: "Téléphone" },
+  linkedin: { label: "LinkedIn" },
+  email: { label: "Email" },
+};
+
+export const PROSPECT_STATUS_META: Record<
+  ProspectStatus,
+  { label: string; badgeClass: string }
+> = {
+  a_contacter: {
+    label: "À contacter",
+    badgeClass: "bg-blue-100 text-blue-700 border-blue-200",
+  },
+  contacte: {
+    label: "Contacté",
+    badgeClass: "bg-indigo-100 text-indigo-700 border-indigo-200",
+  },
+  relance_1: {
+    label: "Relance 1",
+    badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+  },
+  relance_2: {
+    label: "Relance 2",
+    badgeClass: "bg-orange-100 text-orange-800 border-orange-200",
+  },
+  echange_booke: {
+    label: "Échange 20 min",
+    badgeClass: "bg-teal-100 text-teal-800 border-teal-200",
+  },
+  gagne: {
+    label: "Gagné",
+    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  },
+  archive: {
+    label: "Archivé",
+    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+  },
+};
