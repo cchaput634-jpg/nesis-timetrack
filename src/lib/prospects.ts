@@ -156,6 +156,11 @@ export function normalizeProspectInput(raw: unknown): Prospect | null {
     phone: str(obj.phone, contact.phone),
     phoneVerified: Boolean(obj.phoneVerified ?? contact.phone_verified ?? false),
     status: normalizeStatus(obj.status ?? crm.status),
+    archived: Boolean(
+      obj.archived ??
+        crm.archived ??
+        normalizeStatus(obj.status ?? crm.status) === "archive"
+    ),
     lastContactDate: optStr(
       obj.lastContactDate,
       crm.first_contact_date,
@@ -257,6 +262,7 @@ export function addDaysIsoDate(days: number): string {
 /** Indique si la relance d'un prospect actif est due aujourd'hui ou en retard. */
 export function isFollowUpDue(prospect: Prospect, today = todayIsoDate()): boolean {
   if (
+    prospect.archived ||
     prospect.status === "gagne" ||
     prospect.status === "refus" ||
     prospect.status === "archive"

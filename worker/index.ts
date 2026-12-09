@@ -235,6 +235,7 @@ async function readProspects(env: Env) {
     ...row,
     emailVerified: !!row.emailVerified,
     phoneVerified: !!row.phoneVerified,
+    archived: !!row.archived,
   }));
 }
 
@@ -379,6 +380,9 @@ function normalizeIncomingProspect(
     phone: str(raw.phone, contact.phone),
     phoneVerified: Boolean(raw.phoneVerified ?? contact.phone_verified ?? false),
     status: normalizeStatus(raw.status ?? crm.status),
+    archived: Boolean(
+      raw.archived ?? crm.archived ?? normalizeStatus(raw.status ?? crm.status) === "archive"
+    ),
     lastContactDate: optStr(
       raw.lastContactDate,
       crm.first_contact_date,
@@ -408,9 +412,9 @@ function prospectInsertStatement(
       companyLinkedinUrl, track, score, signalType, signalDate, signalSummary,
       offerDescription, signalUrl, signalSource, recommendedChannel, hookAngle,
       relevantProof, linkedinUrl, website, email, emailVerified, phone,
-      phoneVerified, status, lastContactDate, nextFollowUpDate, notes, weekBatch,
-      convertedProfileId, createdAt, updatedAt
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      phoneVerified, status, archived, lastContactDate, nextFollowUpDate, notes,
+      weekBatch, convertedProfileId, createdAt, updatedAt
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     item.id,
     item.firstName,
@@ -439,6 +443,7 @@ function prospectInsertStatement(
     item.phone,
     item.phoneVerified ? 1 : 0,
     item.status,
+    item.archived ? 1 : 0,
     item.lastContactDate,
     item.nextFollowUpDate,
     item.notes,
@@ -844,6 +849,7 @@ async function ensureSchema(env: Env): Promise<void> {
         phone TEXT DEFAULT '',
         phoneVerified INTEGER DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'a_contacter',
+        archived INTEGER DEFAULT 0,
         lastContactDate TEXT,
         nextFollowUpDate TEXT,
         notes TEXT DEFAULT '',
@@ -865,6 +871,7 @@ async function ensureSchema(env: Env): Promise<void> {
     `ALTER TABLE clients ADD COLUMN profileId TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE activities ADD COLUMN profileId TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE prospects ADD COLUMN offerDescription TEXT DEFAULT ''`,
+    `ALTER TABLE prospects ADD COLUMN archived INTEGER DEFAULT 0`,
   ];
   for (const sql of alters) {
     try {

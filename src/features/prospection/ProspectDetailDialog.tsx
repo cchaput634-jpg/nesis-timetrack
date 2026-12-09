@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import {
+  Archive,
+  ArchiveRestore,
   Building2,
   Calendar,
   Check,
@@ -62,7 +64,6 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "echange_booke",
   "gagne",
   "refus",
-  "archive",
 ];
 
 function scoreBoxClass(score: number): string {
@@ -100,6 +101,7 @@ export function ProspectDetailDialog({
   const channelMeta = PROSPECT_CHANNEL_META[prospect.recommendedChannel];
   const fullName = `${prospect.firstName} ${prospect.lastName}`.trim();
   const followUpDue = isFollowUpDue(prospect);
+  const archived = Boolean(prospect.archived || prospect.status === "archive");
 
   const copyText = (field: string, value: string) => {
     if (!value) return;
@@ -163,6 +165,11 @@ export function ProspectDetailDialog({
                 <span className="text-muted-foreground">
                   · Canal conseillé : {channelMeta.label}
                 </span>
+                {archived && (
+                  <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Archivé
+                  </span>
+                )}
               </div>
               <DialogTitle className="mt-0.5 text-xl tracking-tight">
                 {prospect.companyName}
@@ -544,8 +551,8 @@ export function ProspectDetailDialog({
         )}
 
         {/* Pied de modale */}
-        <div className="flex items-center justify-between border-t pt-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -557,6 +564,35 @@ export function ProspectDetailDialog({
             >
               <Pencil className="h-3.5 w-3.5" />
               Modifier
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                saveTextFieldsIfChanged();
+                const nextArchived = !archived;
+                onUpdate(prospect.id, {
+                  archived: nextArchived,
+                  ...(nextArchived
+                    ? { nextFollowUpDate: null }
+                    : prospect.status === "archive"
+                      ? { status: "a_contacter" }
+                      : {}),
+                });
+              }}
+            >
+              {archived ? (
+                <>
+                  <ArchiveRestore className="h-3.5 w-3.5" />
+                  Désarchiver
+                </>
+              ) : (
+                <>
+                  <Archive className="h-3.5 w-3.5" />
+                  Archiver
+                </>
+              )}
             </Button>
             <Button
               type="button"

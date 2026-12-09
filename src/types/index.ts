@@ -314,6 +314,8 @@ export interface Prospect {
   phone: string;
   phoneVerified: boolean;
   status: ProspectStatus;
+  /** Fiche archivée (masquée de la liste active) tout en conservant son statut (ex. Refus, Gagné). */
+  archived?: boolean;
   lastContactDate: string | null;
   nextFollowUpDate: string | null;
   notes: string;

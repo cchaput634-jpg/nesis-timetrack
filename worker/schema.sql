@@ -81,6 +81,7 @@ CREATE TABLE IF NOT EXISTS prospects (
   phone              TEXT DEFAULT '',
   phoneVerified      INTEGER DEFAULT 0,
   status             TEXT NOT NULL DEFAULT 'a_contacter',
+  archived           INTEGER DEFAULT 0,
   lastContactDate    TEXT,
   nextFollowUpDate   TEXT,
   notes              TEXT DEFAULT '',

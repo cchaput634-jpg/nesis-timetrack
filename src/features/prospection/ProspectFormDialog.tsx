@@ -57,6 +57,7 @@ const EMPTY_DRAFT: ProspectDraft = {
   phone: "",
   phoneVerified: false,
   status: "a_contacter",
+  archived: false,
   lastContactDate: null,
   nextFollowUpDate: null,
   notes: "",
@@ -333,8 +334,11 @@ export function ProspectFormDialog({
                     set("status", e.target.value as ProspectStatus)
                   }
                 >
-                  {(Object.keys(PROSPECT_STATUS_META) as ProspectStatus[]).map(
-                    (st) => (
+                  {(
+                    Object.keys(PROSPECT_STATUS_META).filter(
+                      (st) => st !== "archive"
+                    ) as ProspectStatus[]
+                  ).map((st) => (
                       <option key={st} value={st}>
                         {PROSPECT_STATUS_META[st].label}
                       </option>

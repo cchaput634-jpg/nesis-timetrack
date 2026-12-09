@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
+  Archive,
+  ArchiveRestore,
   Calendar,
   ExternalLink,
   Linkedin,
@@ -54,8 +56,11 @@ const STATUS_OPTIONS: ProspectStatus[] = [
   "echange_booke",
   "gagne",
   "refus",
-  "archive",
 ];
+
+function isProspectArchived(p: Prospect): boolean {
+  return Boolean(p.archived || p.status === "archive");
+}
 
 function scoreBoxClass(score: number): string {
   if (score >= 8) return "bg-primary/10 text-primary border-primary/25";
@@ -99,19 +104,24 @@ export function ProspectionScreen({
     let followUpsDue = 0;
     let booked = 0;
     let active = 0;
+    let archivedCount = 0;
     for (const p of prospects) {
-      if (p.status !== "archive" && p.status !== "refus") active++;
+      if (isProspectArchived(p)) {
+        archivedCount++;
+        continue;
+      }
+      if (p.status !== "refus") active++;
       if (p.status === "a_contacter") toContact++;
       if (p.status === "echange_booke") booked++;
       if (isFollowUpDue(p, today)) followUpsDue++;
     }
-    return { toContact, followUpsDue, booked, active };
+    return { toContact, followUpsDue, booked, active, archivedCount };
   }, [prospects, today]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = prospects.filter((p) => {
-      if (hideArchived && statusFilter !== "archive" && p.status === "archive") {
+      if (hideArchived && isProspectArchived(p)) {
         return false;
       }
       if (trackFilter !== "all" && p.track !== trackFilter) return false;
@@ -178,6 +188,20 @@ export function ProspectionScreen({
     }
     if (status === "gagne" || status === "refus" || status === "archive") {
       patch.nextFollowUpDate = null;
+    }
+    updateProspect(prospect.id, patch);
+  };
+
+  /** Archive ou désarchive sans modifier le statut (ex. conserve « Refus »). */
+  const handleToggleArchive = (prospect: Prospect) => {
+    const nextArchived = !isProspectArchived(prospect);
+    const patch: Partial<Omit<Prospect, "id" | "createdAt">> = {
+      archived: nextArchived,
+    };
+    if (nextArchived) {
+      patch.nextFollowUpDate = null;
+    } else if (prospect.status === "archive") {
+      patch.status = "a_contacter";
     }
     updateProspect(prospect.id, patch);
   };
@@ -356,6 +380,7 @@ export function ProspectionScreen({
               className="rounded border-input"
             />
             Masquer archivés
+            {stats.archivedCount > 0 ? ` (${stats.archivedCount})` : ""}
           </label>
         </div>
       </div>
@@ -398,13 +423,15 @@ export function ProspectionScreen({
             const statusMeta = PROSPECT_STATUS_META[p.status];
             const fullName = `${p.firstName} ${p.lastName}`.trim();
             const due = isFollowUpDue(p, today);
+            const archived = isProspectArchived(p);
 
             return (
               <Card
                 key={p.id}
                 className={cn(
                   "transition-colors hover:border-primary/40",
-                  due && "border-amber-300"
+                  due && "border-amber-300",
+                  archived && "opacity-75 bg-muted/20"
                 )}
               >
                 <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -433,6 +460,11 @@ export function ProspectionScreen({
                         <span className="text-base font-semibold tracking-tight text-foreground">
                           {p.companyName}
                         </span>
+                        {archived && (
+                          <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                            Archivé
+                          </span>
+                        )}
                         {fullName && (
                           <span className="text-sm text-muted-foreground">
                             {fullName}
@@ -542,6 +574,27 @@ export function ProspectionScreen({
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleArchive(p)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-primary"
+                        title={
+                          archived
+                            ? "Désarchiver la fiche"
+                            : "Archiver la fiche (conserve le statut)"
+                        }
+                        aria-label={
+                          archived
+                            ? "Désarchiver la fiche"
+                            : "Archiver la fiche"
+                        }
+                      >
+                        {archived ? (
+                          <ArchiveRestore className="h-3.5 w-3.5" />
+                        ) : (
+                          <Archive className="h-3.5 w-3.5" />
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
